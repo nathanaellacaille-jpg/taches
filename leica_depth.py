@@ -98,6 +98,7 @@ class Settings:
     af_point: tuple[float, float] = (0.5, 0.5)  # (x, y) normalisés dans le cadre final
     af_size: float = 0.03                  # taille de la zone AF spot (fraction de la diagonale)
     match_fov: bool = True                 # recadre pour l'angle de champ de l'objectif
+    strict_close_focus: bool = False       # True : impose la distance mini de l'objectif
     # Caractère de l'objectif (None = valeur du préréglage)
     blades: int | None = None
     roundness: float | None = None
@@ -475,8 +476,13 @@ def run(args: argparse.Namespace) -> None:
         S = float(np.median(win)) if win.size else float(np.median(depth[finite]))
         print(f"[MAP] AF spot ({ax:.2f}, {ay:.2f}) → {S:.2f} m")
     if S < lens["close_focus_m"]:
-        print(f"[MAP] {S:.2f} m < distance mini {lens['close_focus_m']} m de l'objectif")
-        S = lens["close_focus_m"]
+        if s.strict_close_focus:
+            print(f"[MAP] {S:.2f} m < distance mini {lens['close_focus_m']} m : MAP à la "
+                  "distance mini")
+            S = lens["close_focus_m"]
+        else:
+            print(f"[MAP] {S:.2f} m est sous la distance mini de l'objectif "
+                  f"({lens['close_focus_m']} m) ; conservée (--strict-close-focus pour l'imposer)")
     print(f"[objectif] {lens['name']} à f/{N:g}, MAP {S:.2f} m, "
           f"{dof_summary(f_lens, N, S * 1000)}")
 
@@ -547,6 +553,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     g.add_argument("--af-size", type=float, help="taille de la zone AF (fraction de la diagonale)")
     g.add_argument("--match-fov", action=argparse.BooleanOptionalAction, default=None,
                    help="recadre la photo à l'angle de champ de l'objectif")
+    g.add_argument("--strict-close-focus", action=argparse.BooleanOptionalAction, default=None,
+                   help="refuse une MAP plus proche que la distance mini de l'objectif")
 
     g = p.add_argument_group("caractère de l'objectif (remplace le préréglage)")
     g.add_argument("--blades", type=int, help="nombre de lamelles du diaphragme")
