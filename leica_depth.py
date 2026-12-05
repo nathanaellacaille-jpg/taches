@@ -36,7 +36,7 @@ import math
 import os
 import sys
 import time
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -293,16 +293,18 @@ _KERNEL_CACHE: dict = {}
 
 
 def aperture_kernel(radius: float, s: Settings, rim: float,
-                    shift: tuple[float, float] = (0.0, 0.0)) -> np.ndarray:
+                    shift: tuple[float, float] = (0.0, 0.0), clip: float = 1.04) -> np.ndarray:
     """Image d'un point flou (bokeh) de rayon `radius` pixels.
 
     Diaphragme à lamelles arrondies ; `rim` éclaire (+) ou adoucit (-) le bord (bulle de savon,
     aberration sphérique) ; pelures d'oignon ; obstruction centrale ; et œil de chat : le disque
-    est coupé par un second disque décalé de `shift` (en rayons), comme par le fût de l'objectif.
+    est coupé par un second disque de rayon `clip` décalé de `shift` (en rayons), comme par le
+    fût de l'objectif. En fermant le diaphragme, la pupille rapetisse dans ce disque fixe : `shift`
+    et `clip` grandissent relativement à elle et l'œil de chat disparaît.
     """
     key = (round(radius * 4) / 4, s.blades, round(s.roundness, 3), round(s.blade_rotation, 1),
            round(rim, 3), round(s.onion, 3), round(s.obstruction, 3),
-           round(shift[0], 2), round(shift[1], 2))
+           round(shift[0], 2), round(shift[1], 2), round(clip, 3))
     if key in _KERNEL_CACHE:
         return _KERNEL_CACHE[key]
     radius = key[0]
@@ -325,7 +327,7 @@ def aperture_kernel(radius: float, s: Settings, rim: float,
     rn = rho / limit
     inside = rn <= 1.0
     if shift != (0.0, 0.0):
-        inside &= np.hypot(x - shift[0] * radius, y - shift[1] * radius) <= radius * 1.04
+        inside &= np.hypot(x - shift[0] * radius, y - shift[1] * radius) <= radius * clip
     if s.obstruction > 0:
         inside &= rn >= s.obstruction
     weight = 1.0 + rim * rn ** 4
@@ -337,6 +339,52 @@ def aperture_kernel(radius: float, s: Settings, rim: float,
     k = k / total if total > 0 else aperture_kernel(radius, s, rim)
     _KERNEL_CACHE[key] = k
     return k
+
+
+def iris_at(s: Settings, max_aperture: float, N: float) -> dict:
+    """Comportement du diaphragme à f/N.
+
+    À pleine ouverture les lamelles sont escamotées : la pupille est ronde. Dès qu'on ferme, les
+    lamelles dessinent leur polygone (atteint vers 1,5 diaph), de plus en plus anguleux aux
+    petites ouvertures, où le rayon de courbure des lamelles devient grand devant la pupille.
+    L'aberration sphérique (et le liseré bulle de savon) vient des rayons marginaux : elle
+    diminue comme le carré du rapport d'ouverture. Les arêtes droites donnent des étoiles de
+    diffraction sur les points lumineux nets, visibles à partir de 2 diaph environ.
+    """
+    k = N / max_aperture
+    stops = 2 * math.log2(k)
+    if s.blades < 3:
+        return dict(k=k, stops=stops, roundness=1.0, sa=s.sa / k ** 2, bubble=s.bubble / k ** 2,
+                    star=0.0)
+    closing = float(smoothstep(0.0, 1.5, stops))
+    polygon = closing * (1 - s.roundness + 0.8 * s.roundness * float(smoothstep(1.5, 7.0, stops)))
+    roundness = 1 - min(polygon, 1.0)
+    star = float(smoothstep(1.5, 4.5, stops)) * min(1.0, 5 * (1 - roundness))
+    return dict(k=k, stops=stops, roundness=roundness, sa=s.sa / k ** 2,
+                bubble=s.bubble / k ** 2, star=star)
+
+
+def star_kernel(length: float, blades: int, rotation: float) -> np.ndarray:
+    """Étoile de diffraction : une branche perpendiculaire à chaque arête du diaphragme.
+
+    Nombre impair de lamelles : 2 branches par lamelle ; nombre pair : les branches opposées se
+    superposent, une par lamelle (comme sur les vrais objectifs).
+    """
+    n = int(math.ceil(length)) + 2
+    k = np.zeros((2 * n + 1, 2 * n + 1), np.float32)
+    count = 2 * blades if blades % 2 else blades
+    seg = 2 * math.pi / blades
+    r = np.arange(0.75, length, 0.25, dtype=np.float32)
+    w = np.exp(-3 * r / length) / (1 + r / 4)
+    for i in range(count):
+        a = math.radians(rotation) + seg / 2 + i * 2 * math.pi / count
+        x, y = n + r * math.cos(a), n + r * math.sin(a)
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        fx, fy = x - x0, y - y0
+        for dy, dx, ww in ((0, 0, (1 - fx) * (1 - fy)), (0, 1, fx * (1 - fy)),
+                           (1, 0, (1 - fx) * fy), (1, 1, fx * fy)):
+            np.add.at(k, (y0 + dy, x0 + dx), w * ww)
+    return k / k.sum()
 
 
 def fft_convolve(stack: torch.Tensor, kernels: list[np.ndarray]) -> torch.Tensor:
@@ -365,7 +413,8 @@ def blur_levels(max_abs: float) -> np.ndarray:
 
 
 def render_defocus(lin: np.ndarray, coc: np.ndarray, s: Settings,
-                   device: torch.device, field_scale: float = 1.0) -> np.ndarray:
+                   device: torch.device, field_scale: float = 1.0,
+                   stop_ratio: float = 1.0) -> np.ndarray:
     """Profondeur de champ par couches, composées du plus loin au plus proche.
 
     coc : rayon signé du cercle de confusion en pixels (+ derrière le plan net, - devant).
@@ -374,6 +423,7 @@ def render_defocus(lin: np.ndarray, coc: np.ndarray, s: Settings,
     Avec l'œil de chat, la forme varie dans le champ : chaque couche est découpée en zones qui se
     recouvrent (poids en tente), chacune floutée par la forme de son emplacement. `field_scale`
     ramène l'image à sa place dans le champ quand elle ne couvre qu'une partie du capteur.
+    `stop_ratio` (N / ouverture max) réduit l'œil de chat quand on ferme le diaphragme.
     """
     H, W = coc.shape
     levels = blur_levels(float(np.abs(coc).max()))
@@ -390,6 +440,9 @@ def render_defocus(lin: np.ndarray, coc: np.ndarray, s: Settings,
     out = torch.zeros_like(img)
     total = torch.zeros((1, H, W), device=device)
     ca = s.loca
+    clip = 1.04 * stop_ratio
+    corner = 1.3 * s.cat_eye * (math.hypot(W, H) / 2 / half_diag) ** 1.5
+    cat_eye = s.cat_eye > 0 and stop_ratio * (1.04 - corner) < 1.0  # sinon plus aucune coupure
     for k in range(len(levels) - 1, -1, -1):  # du plus loin (+) au plus proche (-)
         mask = np.where(idx == k, 1.0 - t, 0.0) + np.where(idx == k - 1, t, 0.0)
         ys, xs = np.nonzero(mask > 1e-4)
@@ -400,18 +453,18 @@ def render_defocus(lin: np.ndarray, coc: np.ndarray, s: Settings,
         rim = s.bubble + (s.sa if r < 0 else -0.6 * s.sa)
         scales = [1 - ca, 1 + ca, 1 - ca, 1.0] if r > 0 else [1 + ca, 1 - ca, 1 + ca, 1.0]
         zones = [(None, (0.0, 0.0))]
-        if s.cat_eye > 0 and abs(r) >= 3:
+        if cat_eye and abs(r) >= 3:
             zones = []
             for cy in cys:
                 for cx in cxs:
                     fx, fy = (cx - W / 2) / half_diag, (cy - H / 2) / half_diag
-                    amount = 1.3 * s.cat_eye * math.hypot(fx, fy) ** 1.5
+                    amount = 1.3 * s.cat_eye * math.hypot(fx, fy) ** 1.5 * stop_ratio
                     norm = math.hypot(fx, fy) or 1.0
                     zones.append(((cx, cy), (amount * fx / norm, amount * fy / norm)))
         y_min, y_max, x_min, x_max = ys.min(), ys.max(), xs.min(), xs.max()
         acc = None  # somme des zones de la couche, composée une fois complète
         for center, shift in zones:
-            kernels = [aperture_kernel(abs(r) * sc, s, rim, shift) for sc in scales]
+            kernels = [aperture_kernel(abs(r) * sc, s, rim, shift, clip) for sc in scales]
             pad = max(kk.shape[0] for kk in kernels) // 2 + 1
             if center is None:
                 zy0, zy1, zx0, zx1 = y_min, y_max + 1, x_min, x_max + 1
@@ -595,6 +648,8 @@ def run(args: argparse.Namespace) -> None:
     if N < lens["max_aperture"]:
         print(f"[objectif] f/{N} impossible, ouverture max f/{lens['max_aperture']}")
         N = lens["max_aperture"]
+    iris = iris_at(s, lens["max_aperture"], N)
+    optics = replace(s, roundness=iris["roundness"], sa=iris["sa"], bubble=iris["bubble"])
     film = FILMS.get(s.film) if s.film else None
     look = LOOKS[s.look]
     mono_mix = None  # N&B : capteur Monochrom, film N&B, ou look N&B
@@ -703,6 +758,11 @@ def run(args: argparse.Namespace) -> None:
     coc = np.clip(coc, -limit, limit)
     print(f"[bokeh] rayon max {np.abs(coc).max():.1f} px (arrière-plan {coc.max():.1f}, "
           f"avant-plan {-coc.min():.1f}){' · œil de chat' if s.cat_eye > 0 else ''}")
+    shape = "rond" if iris["roundness"] > 0.995 else f"{s.blades} lamelles, arrondi {iris['roundness']:.2f}"
+    diffraction_px = 0.42 * 0.00055 * N * px_per_mm  # sigma de la tache d'Airy, en pixels
+    stars = f", étoiles {iris['star']:.2f}" if iris["star"] > 0.02 else ""
+    print(f"[ouverture] {iris['stops']:+.1f} diaph : diaphragme {shape}{stars}, "
+          f"diffraction {diffraction_px:.2f} px")
 
     # 3d. Pipeline linéaire : netteté, exposition, balance, hautes lumières, bokeh, glow, vignetage
     t0 = time.time()
@@ -714,7 +774,21 @@ def run(args: argparse.Namespace) -> None:
     warmth = s.warmth + (film.get("warmth", 0.0) if film else 0.0)
     lin *= np.array([1 + 0.04 * warmth, 1.0, 1 - 0.04 * warmth], np.float32)
     boost = 1.0 + s.highlight_boost * smoothstep(s.highlight_threshold, 1.0, luminance(lin))
-    lin = render_defocus(lin * boost[..., None], coc, s, device, f_eq / image_eq)
+    lin = lin * boost[..., None]
+    sources = lin
+    lin = render_defocus(lin, coc, optics, device, f_eq / image_eq, iris["k"])
+    if iris["star"] > 0.02:  # étoiles sur les points lumineux nets (sources dans le plan net)
+        length = 0.035 * math.hypot(W, H) * min(N / 11, 1.5)
+        # seules les sources ponctuelles très lumineuses (pas les grandes plages claires)
+        hl = np.maximum(sources - 1.5, 0) * (np.abs(coc) < 1.5)[..., None]
+        hl = np.maximum(hl - gaussian_blur(hl, 0.004 * math.hypot(W, H), device), 0)
+        if hl.any():
+            ker = star_kernel(length, s.blades, s.blade_rotation)
+            t = torch.from_numpy(np.ascontiguousarray(hl.transpose(2, 0, 1))).to(device)
+            star = fft_convolve(t, [ker] * 3).clamp_min(0).permute(1, 2, 0).cpu().numpy()
+            lin = lin + 6.0 * iris["star"] * star
+    if diffraction_px > 0.3:  # la diffraction adoucit tout aux petites ouvertures
+        lin = gaussian_blur(lin, diffraction_px, device)
 
     wide_open = lens["max_aperture"] / N  # 1 à pleine ouverture, diminue en fermant
     if s.glow > 0:
@@ -802,7 +876,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     g = p.add_argument_group("caractère de l'objectif (remplace le préréglage)")
     g.add_argument("--blades", type=int, help="nombre de lamelles du diaphragme")
-    g.add_argument("--roundness", type=float, help="arrondi des lamelles, 0 polygone à 1 rond")
+    g.add_argument("--roundness", type=float, help="arrondi des lamelles une fois diaphragmé (rond à pleine ouverture)")
     g.add_argument("--bubble", type=float, help="liseré lumineux symétrique (bulle de savon)")
     g.add_argument("--sa", type=float, help="aberration sphérique : bokeh doux derrière, cerclé "
                                             "devant (négatif : l'inverse)")
