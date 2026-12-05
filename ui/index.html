@@ -12,7 +12,7 @@
    PICTURE the live render itself, on a black screen, with the AF frame where you tapped
    COLOUR black screen in both themes; panel in chrome grey by day, body black at night; one red dot accent
    TYPE Archivo for engraved figures and titles, Inter for labels
-   LAYOUT laptop: screen fills the left, 360px panel right; phone: screen sticky on top, panel below */
+   LAYOUT laptop: screen fills the left, 370px panel right; phone: screen sticky on top, panel below */
 :root{color-scheme:light dark;--bg:light-dark(#ecebe7,#161616);--panel:light-dark(#f7f6f3,#1d1d1d);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#5f5e5a,#a3a29d);--line:light-dark(#d3d1cb,#333331);--chip:light-dark(#ffffff,#262626);--red:#d7001f;--screen:#0b0b0b}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -25,27 +25,28 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-s
 canvas{display:block;border-radius:2px;cursor:crosshair;touch-action:manipulation}
 .af{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none;transition:left .15s,top .15s}
 .af::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--red)}
-.hud{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;gap:12px;color:#d9d8d3;font:500 13px/1.3 Archivo,sans-serif;pointer-events:none;flex-wrap:wrap}
+.hud{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;gap:4px 12px;color:#d9d8d3;font:500 13px/1.3 Archivo,sans-serif;pointer-events:none;flex-wrap:wrap}
 .hud b{color:#fff;font-weight:600}
-.status{position:absolute;top:14px;left:16px;color:#bdbcb7;font-size:13px}
+.status{position:absolute;top:14px;left:16px;right:16px;color:#bdbcb7;font-size:13px}
 .panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:22px 20px 28px}
 h1{font:600 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
 .sub{color:var(--mute);font-size:13px;margin:0 0 18px}
 .sec{padding:14px 0;border-top:1px solid var(--line)}
-.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);margin-bottom:8px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .lbl output{color:var(--ink);font:600 14px Archivo,sans-serif;white-space:nowrap}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .thumbs button{padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:pointer;aspect-ratio:4/3;overflow:hidden}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs button[aria-pressed=true]{border-color:var(--red)}
 select{width:100%;font:500 16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);min-height:44px}
-.ring{display:flex;flex-wrap:wrap;gap:4px}
+select:disabled{opacity:.6}
+.ring,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ring{gap:4px}
 .ring button,.chips button{flex:none;min-height:40px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
-.ring button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ring button:disabled{opacity:.3;cursor:default}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:500 14px Inter,sans-serif}
-.row{margin:10px 0 0}
+.ring button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ring button:disabled,.chips button:disabled{opacity:.3;cursor:default}
+.row{margin:12px 0 0}
 input[type=range]{width:100%;height:32px;margin:0;background:none;-webkit-appearance:none;appearance:none}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
 input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
@@ -59,7 +60,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;di
 .btn{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none}
 .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 pre{margin:10px 0 0;padding:10px 12px;background:var(--chip);border:1px solid var(--line);border-radius:6px;font:12.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
 @media(max-width:760px){
 .app{display:block;height:auto}
 .screen{position:sticky;top:0;z-index:2;height:56svh;padding:10px}
@@ -81,16 +82,27 @@ html,body{height:auto}
   <p class="sub">Profondeur Depth Pro 2 · touchez l'image pour faire le point</p>
   <div class="sec" style="border-top:0;padding-top:0"><div class="thumbs" id="thumbs"></div></div>
   <div class="sec">
-   <div class="lbl"><span>Objectif</span></div>
+   <div class="lbl"><label for="body">Boîtier</label></div>
+   <select id="body"></select>
+   <div class="lbl row"><label for="lens">Objectif</label></div>
    <select id="lens"></select>
+   <div id="frameRow" hidden><div class="lbl row"><span>Recadrage numérique</span><output id="frameOut"></output></div><div class="chips" id="frames"></div></div>
    <div class="lbl row"><span>Ouverture</span><output id="apOut"></output></div>
    <div class="ring" id="ring"></div>
    <label class="toggle row"><input type="checkbox" id="crop"> Recadrer à l'angle de champ de l'objectif</label>
   </div>
   <div class="sec">
-   <div class="lbl"><span>Style d'image</span></div>
+   <div class="lbl"><label for="film">Film</label></div>
+   <select id="film"></select>
+   <div id="bwRow" hidden><div class="lbl row"><span>Filtre N&amp;B</span></div><div class="chips" id="bw"></div></div>
+   <div class="lbl row"><span>Style d'image</span></div>
    <div class="chips" id="looks"></div>
+   <p class="note" id="lookNote" hidden>Le film choisi fixe le rendu des couleurs.</p>
    <div id="sliders"></div>
+  </div>
+  <div class="sec">
+   <div class="lbl"><span>Affichage</span></div>
+   <div class="chips" id="views"><button type="button" data-view="0">Image</button><button type="button" data-view="1">Focus peaking</button><button type="button" data-view="2">Profondeur</button></div>
   </div>
   <div class="sec">
    <details><summary>Caractère de l'objectif</summary><div id="adv"></div></details>
@@ -102,55 +114,95 @@ html,body{height:auto}
     <button class="btn" id="reset">Réinitialiser</button>
    </div>
    <pre id="cmd"></pre>
-   <p class="note">Aperçu temps réel dans le navigateur. La commande lance le rendu pleine résolution avec leica_depth.py, qui superpose des couches exactes au lieu d'échantillonner.</p>
+   <p class="note">Aperçu temps réel dans le navigateur. La commande lance le rendu pleine résolution avec leica_depth.py. Caractères d'objectifs, looks et films sont des approximations.</p>
   </div>
  </aside>
 </div>
 <script>
 {
 const DIAG = Math.hypot(36, 24);
+const BODIES = {
+ "m11": {name:"M11", sensor:[36,24], mount:"M"},
+ "m11-monochrom": {name:"M11 Monochrom", sensor:[36,24], mount:"M", mono:true},
+ "m10-r": {name:"M10-R", sensor:[36,24], mount:"M"},
+ "m6": {name:"M6 (film 135)", sensor:[36,24], mount:"M", film:true},
+ "q3": {name:"Q3", sensor:[36,24], fixed:"summilux-28-q", frames:[28,35,50,75,90]},
+ "q3-43": {name:"Q3 43", sensor:[36,24], fixed:"apo-summicron-43-q", frames:[43,60,75,90,120,150]},
+ "sl3": {name:"SL3", sensor:[36,24], mount:"L"},
+ "cl": {name:"CL (APS-C)", sensor:[23.6,15.6], mount:"L"}
+};
+const ACCEPTS = {M:["M"], L:["L","M"]};
+const BASE = {blades:11, roundness:.85, bubble:0, sa:.1, onion:0, obstruction:0, cat_eye:.3, glow:.1, vignette:.4, loca:.015};
+const lens = (name, f, max, close, mount, c) => ({name, f, max, close, mount, ...BASE, ...c});
 const LENSES = {
- "noctilux-50": {name:"Noctilux-M 50 f/0.95", f:50, max:0.95, close:1.0, blades:11, roundness:.92, bubble:.25, glow:.35, vignette:.55, loca:.035},
- "summilux-50": {name:"Summilux-M 50 f/1.4", f:50, max:1.4, close:.7, blades:11, roundness:.85, bubble:.12, glow:.15, vignette:.40, loca:.02},
- "summilux-35": {name:"Summilux-M 35 f/1.4", f:35, max:1.4, close:.4, blades:9, roundness:.80, bubble:.10, glow:.12, vignette:.45, loca:.02},
- "summilux-28-q": {name:"Summilux 28 f/1.7 (type Q)", f:28, max:1.7, close:.3, blades:9, roundness:.75, bubble:.06, glow:.06, vignette:.35, loca:.012},
- "summicron-28": {name:"Summicron-M 28 f/2", f:28, max:2.0, close:.7, blades:9, roundness:.70, bubble:.05, glow:.05, vignette:.40, loca:.012},
- "apo-summicron-50": {name:"APO-Summicron-M 50 f/2", f:50, max:2.0, close:.7, blades:11, roundness:.95, bubble:.03, glow:0, vignette:.30, loca:.004},
- "summilux-75": {name:"Summilux-M 75 f/1.4", f:75, max:1.4, close:.75, blades:11, roundness:.88, bubble:.10, glow:.18, vignette:.30, loca:.025},
- "apo-summicron-90": {name:"APO-Summicron-M 90 f/2", f:90, max:2.0, close:1.0, blades:11, roundness:.95, bubble:.03, glow:0, vignette:.25, loca:.004}
+ "noctilux-50": lens("Noctilux-M 50 f/0.95 ASPH", 50, .95, 1.0, "M", {roundness:.92, sa:.3, onion:.25, cat_eye:.55, glow:.35, vignette:.55, loca:.035}),
+ "summilux-50": lens("Summilux-M 50 f/1.4 ASPH", 50, 1.4, .7, "M", {sa:.15, onion:.2, cat_eye:.35, glow:.15, vignette:.4, loca:.02}),
+ "summilux-50-classic": lens("Summilux-M 50 f/1.4 (pré-ASPH)", 50, 1.4, 1.0, "M", {blades:10, roundness:.75, sa:.45, cat_eye:.6, glow:.45, vignette:.55, loca:.03}),
+ "summilux-35": lens("Summilux-M 35 f/1.4 ASPH", 35, 1.4, .4, "M", {blades:9, roundness:.8, sa:.15, onion:.2, cat_eye:.45, glow:.12, vignette:.45, loca:.02}),
+ "summicron-28": lens("Summicron-M 28 f/2 ASPH", 28, 2, .7, "M", {blades:9, roundness:.7, sa:.08, onion:.15, cat_eye:.3, glow:.05, loca:.012}),
+ "apo-summicron-50": lens("APO-Summicron-M 50 f/2 ASPH", 50, 2, .7, "M", {roundness:.95, sa:.03, onion:.1, cat_eye:.2, glow:0, vignette:.3, loca:.004}),
+ "summilux-75": lens("Summilux-M 75 f/1.4", 75, 1.4, .75, "M", {roundness:.88, sa:.25, cat_eye:.35, glow:.18, vignette:.3, loca:.025}),
+ "apo-summicron-90": lens("APO-Summicron-M 90 f/2 ASPH", 90, 2, 1.0, "M", {roundness:.95, sa:.03, onion:.1, cat_eye:.15, glow:0, vignette:.25, loca:.004}),
+ "thambar-90": lens("Thambar-M 90 f/2.2 (flou artistique)", 90, 2.2, 1.0, "M", {blades:20, roundness:.97, sa:.7, obstruction:.3, cat_eye:.3, glow:.7, vignette:.35, loca:.03}),
+ "summilux-28-q": lens("Summilux 28 f/1.7 ASPH (Q3)", 28, 1.7, .3, "Q", {blades:9, roundness:.75, sa:.08, onion:.3, cat_eye:.3, glow:.06, vignette:.35, loca:.012}),
+ "apo-summicron-43-q": lens("APO-Summicron 43 f/2 ASPH (Q3 43)", 43, 2, .6, "Q", {roundness:.9, sa:.04, onion:.15, cat_eye:.2, glow:0, vignette:.3, loca:.005}),
+ "summilux-tl-35": lens("Summilux-TL 35 f/1.4 ASPH (APS-C)", 35, 1.4, .33, "L", {blades:9, roundness:.8, sa:.12, onion:.2, cat_eye:.3, glow:.1, vignette:.35, loca:.018})
 };
 const LOOKS = {
- standard:{label:"Standard", contrast:0, saturation:0, split:0, fade:0, mono:null},
- vivid:{label:"Vivid", contrast:.5, saturation:.3, split:0, fade:0, mono:null},
- natural:{label:"Natural", contrast:-.3, saturation:-.1, split:0, fade:.01, mono:null},
- chrome:{label:"Chrome", contrast:.3, saturation:-.25, split:.6, fade:.03, mono:null},
- monochrome:{label:"Monochrome", contrast:.3, saturation:0, split:0, fade:0, mono:[.30,.59,.11]},
- "monochrome-hc":{label:"Mono contrasté", contrast:.9, saturation:0, split:0, fade:0, mono:[.50,.40,.10]}
+ standard:{label:"Standard"}, vivid:{label:"Vivid", contrast:.5, saturation:.3}, natural:{label:"Natural", contrast:-.3, saturation:-.1, fade:.01},
+ chrome:{label:"Chrome", contrast:.3, saturation:-.25, split:.6, fade:.03}, classic:{label:"Classic", contrast:.2, saturation:-.15, split:.5, fade:.025},
+ contemporary:{label:"Contemporary", contrast:.45, saturation:.15, split:-.5}, eternal:{label:"Eternal", contrast:.1, saturation:-.35, split:.35, fade:.05},
+ monochrome:{label:"Monochrome", contrast:.3, mono:true}, "monochrome-hc":{label:"Mono contrasté", contrast:.9, mono:true, mix:[.5,.4,.1]},
+ selenium:{label:"Selenium", contrast:.45, mono:true, tone:[.93,.97,1.06]}, sepia:{label:"Sepia", contrast:.2, mono:true, tone:[1.1,.98,.8], fade:.02},
+ blue:{label:"Blue", contrast:.3, mono:true, tone:[.82,.95,1.15]}
+};
+const BW = {none:["Aucun",[.30,.50,.20]], yellow:["Jaune",[.40,.50,.10]], orange:["Orange",[.55,.38,.07]], red:["Rouge",[.72,.26,.02]], green:["Vert",[.20,.70,.10]]};
+const FILMS = {
+ "portra-400": {name:"Portra 400", contrast:-.15, saturation:-.1, warmth:.6, fade:.02, grain:.8, grain_size:1.2, halation:.25},
+ "ektar-100": {name:"Ektar 100", contrast:.35, saturation:.35, warmth:.2, grain:.35, grain_size:.9, halation:.15},
+ "gold-200": {name:"Gold 200", contrast:.1, saturation:.15, warmth:.9, fade:.02, grain:.7, grain_size:1.1, halation:.2},
+ "cinestill-800t": {name:"CineStill 800T", contrast:.1, saturation:.05, warmth:-1, fade:.02, grain:1.1, grain_size:1.3, halation:.9},
+ "tri-x-400": {name:"Tri-X 400", contrast:.7, mono:[.30,.45,.25], grain:1.3, grain_size:1.4, halation:.1},
+ "hp5-400": {name:"HP5 Plus 400", contrast:.4, mono:[.32,.43,.25], fade:.01, grain:1.2, grain_size:1.3, halation:.08}
 };
 const STOPS = [0.95, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
+const sgn = v => v === 0 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v);
 const SLIDERS = [
  ["exposure","Exposition",-2,2,.1,v=>(v>0?"+":"")+v.toFixed(1)+" IL"],
  ["contrast","Contraste",-2,2,1,sgn],["saturation","Saturation",-2,2,1,sgn],
  ["sharpening","Netteté",-2,2,1,sgn],["warmth","Balance (froid / chaud)",-2,2,.5,sgn],
- ["grain","Grain",0,3,.1,v=>v?v.toFixed(1):"aucun"]
+ ["grain","Grain",0,3,.1,v=>v?v.toFixed(1):"aucun"],["halation","Halation",0,1.5,.05,v=>v?v.toFixed(2):"aucune"]
 ];
 const ADV = [
  ["bokeh_strength","Force du flou",0,3,.05,v=>"× "+v.toFixed(2)],
  ["highlight_boost","Boules de bokeh",0,8,.1,v=>v.toFixed(1)],
- ["blades","Lamelles",0,16,1,v=>v<3?"rond":String(v)],
+ ["blades","Lamelles",0,20,1,v=>v<3?"rond":String(v)],
  ["roundness","Arrondi des lamelles",0,1,.01,v=>v.toFixed(2)],
+ ["cat_eye","Œil de chat en bord de champ",0,1,.01,v=>v.toFixed(2)],
+ ["sa","Aberration sphérique",-1,1,.01,v=>v.toFixed(2)],
  ["bubble","Liseré bulle de savon",0,1,.01,v=>v.toFixed(2)],
+ ["onion","Pelures d'oignon",0,1,.01,v=>v.toFixed(2)],
+ ["obstruction","Obstruction centrale",0,.7,.01,v=>v.toFixed(2)],
  ["glow","Glow pleine ouverture",0,1,.01,v=>v.toFixed(2)],
  ["vignette","Vignetage",0,1,.01,v=>v.toFixed(2)],
  ["loca","Aberration chromatique",0,.1,.001,v=>v.toFixed(3)]
 ];
-function sgn(v){return v===0?"0":(v>0?"+":"−")+Math.abs(v)}
 const $ = id => document.getElementById(id);
-const DEF = {photo:null, lens:"summilux-50", aperture:null, afs:{}, crop:false, look:"standard", exposure:0, contrast:0, saturation:0, sharpening:0, warmth:0, grain:0, bokeh_strength:1, highlight_boost:3, over:{}};
+const DEF = {photo:null, body:"m11", lens:"summilux-50", frame:null, film:null, bw:"none", aperture:null, afs:{}, crop:false, look:"standard",
+ exposure:0, contrast:0, saturation:0, sharpening:0, warmth:0, grain:null, halation:null, bokeh_strength:1, highlight_boost:3, over:{}, view:0};
 let S = structuredClone(DEF);
-try { Object.assign(S, JSON.parse(localStorage.getItem("leica-ui") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("leica-ui", JSON.stringify(S)); } catch (e) {} };
-const lensVal = k => S.over[k] ?? LENSES[S.lens][k];
+try { Object.assign(S, JSON.parse(localStorage.getItem("leica-ui-2") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("leica-ui-2", JSON.stringify(S)); } catch (e) {} };
+const body = () => BODIES[S.body] || BODIES.m11;
+const lensId = () => {
+ const B = body();
+ if (B.fixed) return B.fixed;
+ if (LENSES[S.lens] && ACCEPTS[B.mount].includes(LENSES[S.lens].mount)) return S.lens;
+ return "summilux-50";
+};
+const lensVal = k => S.over[k] ?? LENSES[lensId()][k];
+const film = () => FILMS[S.film] || null;
+const auto = k => S[k] ?? (film()?.[k] ?? 0);
 
 const cv = $("cv"), status = $("status");
 const gl = cv.getContext("webgl2", {antialias:false, premultipliedAlpha:false, preserveDrawingBuffer:false});
@@ -180,8 +232,9 @@ for(int y=-10;y<=10;y++)for(int x=-10;x<=10;x++){if(abs(x)>uK||abs(y)>uK)continu
 float v=texelFetch(uTile,clamp(t+ivec2(x,y),ivec2(0),uTS-1),0).r;
 float d=length(vec2(max(abs(x)-1,0),max(abs(y)-1,0)))*16.;if(v>d)m=max(m,v);}o=vec4(m);}`;
 const FINAL = HEAD + `
-uniform sampler2D uPrep,uDil,uImg;uniform vec2 uRes;uniform int uCount,uBypass,uMono;
-uniform float uBlades,uRound,uLoca,uBubble,uGlow,uGlowLod,uExpo,uVig,uCrop,uCon,uSat,uSplit,uFade,uGrain,uGSize,uSeed;uniform vec3 uMix;
+uniform sampler2D uPrep,uDil,uImg,uInv;uniform vec2 uRes;uniform ivec2 uOff;uniform int uCount,uBypass,uMono,uView;
+uniform float uBlades,uRound,uLoca,uBubble,uSA,uOnion,uObs,uCat,uField,uGlow,uGlowLod,uExpo,uVig,uCrop,uCon,uSat,uSplit,uFade,uGrain,uGSize,uSeed,uHal,uFilm,uInvMax;
+uniform vec3 uMix,uTone;
 const float PI=3.14159265;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233))+uSeed)*43758.5453);}
@@ -193,27 +246,43 @@ vec3 dof(ivec2 p){vec4 c=texelFetch(uPrep,p,0);float rc=c.a,ac=abs(rc);
 float R=max(ac,texelFetch(uDil,p/16,0).r);if(R<.6)return c.rgb;
 float N=float(uCount),cell=R/sqrt(N),A=PI*R*R/N,lod=clamp(log2(cell)-.5,0.,4.);
 float wc=min(1.,1./(PI*max(ac,.5)*max(ac,.5)));vec3 acc=c.rgb*wc,tot=vec3(wc);
-float rot=ign(vec2(p))*2.*PI;ivec2 lim2=ivec2(uRes)-1;
+float rot=ign(vec2(p))*2.*PI;ivec2 lim2=ivec2(uRes)-1;vec2 mid=uRes*.5;float hd=length(uRes)*.5/uField;
 for(int i=0;i<640;i++){if(i>=uCount)break;
  float rad=R*sqrt((float(i)+.5)/N),ang=float(i)*2.3999632+rot;vec2 off=vec2(cos(ang),sin(ang))*rad;
- vec2 q=vec2(p)+.5+off;float rs=texelFetch(uPrep,clamp(ivec2(q),ivec2(0),lim2),0).a,as=abs(rs);
+ vec2 q=vec2(p)+.5+off;ivec2 qi=clamp(ivec2(q),ivec2(0),lim2);float rs=texelFetch(uPrep,qi,0).a,as=abs(rs);
  if(rs>rc)as=min(as,max(ac,.5));if(as*(1.+uLoca)<rad-1.)continue;
- vec3 col=lod<.01?texelFetch(uPrep,clamp(ivec2(q),ivec2(0),lim2),0).rgb:textureLod(uPrep,q/uRes,lod).rgb;
+ vec3 col=lod<.01?texelFetch(uPrep,qi,0).rgb:textureLod(uPrep,q/uRes,lod).rgb;
  float lm=as*poly(ang+PI);vec3 lc=lm*(rs>0.?vec3(1.-uLoca,1.+uLoca,1.-uLoca):vec3(1.+uLoca,1.-uLoca,1.+uLoca));
- vec3 m=clamp(lc-rad+.5,0.,1.);float ae=max(as,cell);
- float w=A/(PI*ae*ae)*(1.+uBubble*pow(clamp(rad/max(lm,.001),0.,1.),6.));acc+=col*m*w;tot+=m*w;}
+ vec3 m=clamp(lc-rad+.5,0.,1.);vec3 rn=min(rad/max(lc,vec3(.001)),1.);
+ if(uObs>0.)m*=smoothstep(uObs-.04,uObs+.04,rn);
+ if(uCat>0.&&as>=3.){vec2 f=(q-mid)/hd;float fl=length(f);vec2 sh=fl>0.?f/fl*1.3*uCat*pow(fl,1.5):vec2(0);
+  m*=clamp(as*1.04-length(-off-sh*as)+.5,0.,1.);}
+ float rim=uBubble+(rs<0.?uSA:-.6*uSA);vec3 wv=max(1.+rim*rn*rn*rn*rn,vec3(.08));
+ if(uOnion>0.)wv*=1.+.25*uOnion*sin(rn*37.699112);
+ float ae=max(as,cell);vec3 w=A/(PI*ae*ae)*wv*m;acc+=col*w;tot+=w;}
 return acc/max(tot,vec3(1e-5));}
-void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 uv=(vec2(p)+.5)/uRes,suv=.5+(uv-.5)*uCrop;
+void main(){ivec2 po=ivec2(gl_FragCoord.xy),p=po+uOff,lim2=ivec2(uRes)-1;vec2 uv=(vec2(p)+.5)/uRes,suv=.5+(uv-.5)*uCrop;
 if(uBypass==1){o=vec4(texture(uImg,suv).rgb,1);return;}
+vec4 c0=texelFetch(uPrep,p,0);
+if(uView==2){float v=clamp(texture(uInv,suv).r/uInvMax,0.,1.);vec3 g=vec3(pow(v,.6));if(abs(c0.a)<1.)g=mix(g,vec3(.85,.05,.1),.55);o=vec4(g,1);return;}
 vec3 l=dof(p);
-if(uGlow>0.)l+=uGlow*max(lin(textureLod(uImg,suv,uGlowLod).rgb)*exp2(uExpo)-.5,0.);
+vec3 hb=lin(textureLod(uImg,suv,uGlowLod).rgb)*exp2(uExpo);
+if(uGlow>0.)l+=uGlow*max(hb-.5,0.);
 float rn=length((uv-.5)*2.)/sqrt(2.);l*=1.-uVig*pow(rn,2.5);
+if(uHal>0.){float hh=max(dot(hb,vec3(.2126,.7152,.0722))-.6,0.);l+=uHal*1.5*hh*(uMono==1?vec3(.6):vec3(1.,.32,.1));}
+if(uFilm>0.)l=l*1.25/(1.+.25*l);
 vec3 s=srgb(l);
-if(uMono==1){s=vec3(dot(s,uMix));}else{float y=dot(s,vec3(.2126,.7152,.0722));s=y+(s-y)*(1.+uSat);
- if(uSplit>0.){float yy=dot(clamp(s,0.,1.),vec3(.2126,.7152,.0722));s+=vec3(1.,.45,-.6)*.025*uSplit*smoothstep(.5,1.,yy)+vec3(-.5,0.,.6)*.02*uSplit*(1.-smoothstep(0.,.5,yy));}}
+if(uMono==1){float y=clamp(dot(s,uMix),0.,1.);s=vec3(y)*(uTone+(1.-uTone)*y*y);}
+else{float y=dot(s,vec3(.2126,.7152,.0722));s=y+(s-y)*(1.+uSat);
+ if(uSplit!=0.){float yy=dot(clamp(s,0.,1.),vec3(.2126,.7152,.0722));s+=vec3(1.,.45,-.6)*.025*uSplit*smoothstep(.5,1.,yy)+vec3(-.5,0.,.6)*.02*uSplit*(1.-smoothstep(0.,.5,yy));}}
 s=clamp(s,0.,1.);if(uCon>=0.)s+=(s*s*(3.-2.*s)-s)*min(uCon,1.5);else s=.5+(s-.5)*(1.+.35*uCon);
 s=uFade+s*(1.-uFade);
-if(uGrain>0.){float y=dot(s,vec3(.2126,.7152,.0722));float n=(vn(vec2(p)/uGSize)-.5)*4.;s+=n*.025*uGrain*(.35+2.6*y*(1.-y));}
+if(uGrain>0.){float y=dot(s,vec3(.2126,.7152,.0722));vec2 g=vec2(po)/uGSize;vec3 n=vec3(vn(g));
+ if(uMono==0)n=.75*n+.25*vec3(vn(g+17.3),vn(g+41.7),vn(g+73.1));s+=(n-.5)*4.*.025*uGrain*(.35+2.6*y*(1.-y));}
+if(uView==1&&abs(c0.a)<1.){vec3 k=vec3(.299,.587,.114);
+ float gx=dot(texelFetch(uPrep,min(p+ivec2(1,0),lim2),0).rgb-texelFetch(uPrep,max(p-ivec2(1,0),ivec2(0)),0).rgb,k);
+ float gy=dot(texelFetch(uPrep,min(p+ivec2(0,1),lim2),0).rgb-texelFetch(uPrep,max(p-ivec2(0,1),ivec2(0)),0).rgb,k);
+ if(length(vec2(gx,gy))>.05)s=vec3(.95,.05,.12);}
 o=vec4(clamp(s,0.,1.),1);}`;
 
 function prog(fs) {
@@ -234,7 +303,7 @@ function prog(fs) {
  };
  return p;
 }
-function tex(w, h, fmt, type, data, filter) {
+function tex(w, h, fmt, data, filter) {
  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -246,10 +315,10 @@ function tex(w, h, fmt, type, data, filter) {
  return t;
 }
 function target(w, h, levels) {
- const t = tex(w, h, levels, 0, null, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
+ const t = tex(w, h, levels, null, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
- return {t, fb, w, h};
+ return {t, fb};
 }
 
 let P, photos = [], cur = null, rt = null;
@@ -268,61 +337,82 @@ async function loadPhoto(meta) {
   const i = y * w + x, v = (px[i * 4] * 256 + px[i * 4 + 1]) * k;
   inv[i] = v; flip[(h - 1 - y) * w + x] = v;
  }
- return {meta, img, inv, tImg: tex(w, h, "img", 0, img, gl.LINEAR_MIPMAP_LINEAR), tInv: tex(w, h, "r32f", 0, flip, gl.NEAREST)};
+ return {meta, img, inv, tImg: tex(w, h, "img", img, gl.LINEAR_MIPMAP_LINEAR), tInv: tex(w, h, "r32f", flip, gl.NEAREST)};
 }
 
+/* Optique : mêmes règles que leica_depth.py */
 function optics() {
- const m = cur.meta, L = LENSES[S.lens];
+ const m = cur.meta, B = body(), L = LENSES[lensId()];
  const N = Math.max(S.aperture ?? L.max, L.max);
+ const sd = Math.hypot(...B.sensor), cf = DIAG / sd, feq = L.f * cf;
  const f35 = m.f_px * DIAG / Math.hypot(m.width, m.height);
- const crop = S.crop && L.f > f35 * 1.02 ? f35 / L.f : 1;
+ let crop = 1, imgEq = feq;
+ if (S.crop && feq > f35 * 1.02) crop = f35 / feq;
+ else if (feq < f35 * .98) imgEq = f35;
  const W = Math.round(m.width * crop), H = Math.round(m.height * crop);
+ const pxmm = Math.hypot(W, H) / (sd * feq / imgEq);
+ const fr = B.frames && S.frame ? Math.min(1, imgEq / S.frame) : 1;
+ const FW = Math.round(W * fr), FH = Math.round(H * fr), ox = Math.floor((W - FW) / 2), oy = Math.floor((H - FH) / 2);
  const af = S.afs[m.id] || [.5, .5];
- const x0 = (m.width - W) / 2, y0 = (m.height - H) / 2, r = Math.max(2, Math.round(.03 * Math.hypot(W, H) / 2));
- const cx = Math.round(x0 + af[0] * (W - 1)), cy = Math.round(y0 + af[1] * (H - 1)), vals = [];
+ const ax = .5 + (af[0] - .5) * fr, ay = .5 + (af[1] - .5) * fr;
+ const x0 = (m.width - W) / 2, y0 = (m.height - H) / 2, r = Math.max(2, Math.round(.03 * fr * Math.hypot(W, H) / 2));
+ const cx = Math.round(x0 + ax * (W - 1)), cy = Math.round(y0 + ay * (H - 1)), vals = [];
  for (let y = Math.max(cy - r, 0); y <= Math.min(cy + r, m.height - 1); y++)
   for (let x = Math.max(cx - r, 0); x <= Math.min(cx + r, m.width - 1); x++) { const v = cur.inv[y * m.width + x]; if (v > 0) vals.push(1 / v); }
  vals.sort((a, b) => a - b);
- const S_m = vals.length ? vals[vals.length >> 1] : 10;
- return {L, N, f35, crop, W, H, af, S_m};
+ const Sm = vals.length ? vals[vals.length >> 1] : 10;
+ return {B, L, N, cf, feq, imgEq, crop, W, H, pxmm, fr, FW, FH, ox, oy, af, Sm};
 }
-function dofText(f, N, Smm) {
- const H = f * f / (N * .03) + f, near = Smm * (H - f) / (H + Smm - 2 * f), far = Smm < H ? Smm * (H - f) / (H - Smm) : Infinity;
+function tone() {
+ const F = film(), B = body();
+ let look = LOOKS[S.look] || LOOKS.standard, mix = null;
+ if (F?.mono) mix = F.mono;
+ else if (B.mono || (!F && look.mono)) {
+  mix = S.bw !== "none" ? BW[S.bw][1] : ((!F && look.mix) || BW.none[1]);
+  if (B.mono && !look.mono) look = LOOKS.monochrome;
+ }
+ if (F) look = {contrast: F.contrast, saturation: F.saturation ?? 0, fade: F.fade ?? 0};
+ return {look, mix};
+}
+function dofText(f, N, Smm, c) {
+ const H = f * f / (N * c) + f, near = Smm * (H - f) / (H + Smm - 2 * f), far = Smm < H ? Smm * (H - f) / (H - Smm) : Infinity;
  const m = v => (v / 1000).toFixed(2).replace(".", ",") + " m";
  return `net ${m(near)} → ${far === Infinity ? "∞" : m(far)}`;
 }
 
-let timer = 0, pending = 0;
+let timer = 0, pending = 0, bypass = false;
 function render(count) {
  if (!cur || !P) return;
- const o = optics(), {W, H, L, N} = o, look = LOOKS[S.look];
+ const o = optics(), {W, H, L, N} = o, {look, mix} = tone(), F = film();
  if (!rt || rt.W !== W || rt.H !== H) {
   if (rt) for (const k of ["prep", "tile", "dil"]) { gl.deleteTexture(rt[k].t); gl.deleteFramebuffer(rt[k].fb); }
   const TW = Math.ceil(W / 16), TH = Math.ceil(H / 16);
   rt = {W, H, TW, TH, prep: target(W, H, Math.floor(Math.log2(Math.max(W, H))) + 1), tile: target(TW, TH, 1), dil: target(TW, TH, 1)};
-  cv.width = W; cv.height = H; fit();
  }
+ if (cv.width !== o.FW || cv.height !== o.FH) { cv.width = o.FW; cv.height = o.FH; fit(); }
  const diag = Math.hypot(W, H), maxR = .05 * diag, wide = L.max / N;
  const pass = (p, out, w, h) => { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.fb : null); gl.viewport(0, 0, w, h); };
  const bind = (p, name, unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); p.set(name, "1i", unit); };
  let p = P.prep; pass(p, rt.prep, W, H);
  bind(p, "uImg", 0, cur.tImg); bind(p, "uInv", 1, cur.tInv);
- p.set("uRes", W, H); p.set("uCrop", o.crop); p.set("uExpo", S.exposure); p.set("uWarm", S.warmth);
+ p.set("uRes", W, H); p.set("uCrop", o.crop); p.set("uExpo", S.exposure); p.set("uWarm", S.warmth + (F?.warmth ?? 0));
  p.set("uSharp", Math.max(0, .35 + .25 * S.sharpening)); p.set("uBoost", S.highlight_boost);
- p.set("uF", L.f); p.set("uN", N); p.set("uS", o.S_m * 1000); p.set("uPx", diag / DIAG); p.set("uStr", S.bokeh_strength); p.set("uMaxR", maxR);
+ p.set("uF", L.f); p.set("uN", N); p.set("uS", o.Sm * 1000); p.set("uPx", o.pxmm); p.set("uStr", S.bokeh_strength); p.set("uMaxR", maxR);
  gl.drawArrays(gl.TRIANGLES, 0, 3);
  gl.bindTexture(gl.TEXTURE_2D, rt.prep.t); gl.generateMipmap(gl.TEXTURE_2D);
  p = P.tile; pass(p, rt.tile, rt.TW, rt.TH); bind(p, "uPrep", 0, rt.prep.t); p.set("uSize", "2i", W, H); gl.drawArrays(gl.TRIANGLES, 0, 3);
  p = P.dil; pass(p, rt.dil, rt.TW, rt.TH); bind(p, "uTile", 0, rt.tile.t); p.set("uK", "1i", Math.min(10, Math.ceil(maxR / 16) + 1)); p.set("uTS", "2i", rt.TW, rt.TH); gl.drawArrays(gl.TRIANGLES, 0, 3);
- p = P.fin; pass(p, null, W, H);
- bind(p, "uPrep", 0, rt.prep.t); bind(p, "uDil", 1, rt.dil.t); bind(p, "uImg", 2, cur.tImg);
- p.set("uRes", W, H); p.set("uCount", "1i", count); p.set("uBypass", "1i", bypass ? 1 : 0);
+ p = P.fin; pass(p, null, o.FW, o.FH);
+ bind(p, "uPrep", 0, rt.prep.t); bind(p, "uDil", 1, rt.dil.t); bind(p, "uImg", 2, cur.tImg); bind(p, "uInv", 3, cur.tInv);
+ p.set("uRes", W, H); p.set("uOff", "2i", o.ox, H - o.FH - o.oy); p.set("uCount", "1i", count); p.set("uBypass", "1i", bypass ? 1 : 0); p.set("uView", "1i", S.view);
  p.set("uBlades", lensVal("blades")); p.set("uRound", lensVal("roundness")); p.set("uLoca", lensVal("loca")); p.set("uBubble", lensVal("bubble"));
+ p.set("uSA", lensVal("sa")); p.set("uOnion", lensVal("onion")); p.set("uObs", lensVal("obstruction")); p.set("uCat", lensVal("cat_eye")); p.set("uField", o.feq / o.imgEq);
  p.set("uGlow", lensVal("glow") * wide * wide); p.set("uGlowLod", Math.min(8, Math.log2(Math.max(1, .012 * diag)))); p.set("uExpo", S.exposure);
  p.set("uVig", lensVal("vignette") * Math.min(1, Math.max(.15, 1 - Math.log2(1 / wide) / 2.5))); p.set("uCrop", o.crop);
- p.set("uMono", "1i", look.mono ? 1 : 0); p.set("uMix", ...(look.mono || [0, 0, 0]));
- p.set("uCon", look.contrast + .25 * S.contrast); p.set("uSat", look.saturation + .15 * S.saturation); p.set("uSplit", look.split); p.set("uFade", look.fade);
- p.set("uGrain", S.grain); p.set("uGSize", Math.max(1, 1.1 * Math.max(diag / 3000, .5))); p.set("uSeed", 0);
+ p.set("uMono", "1i", mix ? 1 : 0); p.set("uMix", ...(mix || [0, 0, 0])); p.set("uTone", ...(look.tone || [1, 1, 1]));
+ p.set("uCon", (look.contrast ?? 0) + .25 * S.contrast); p.set("uSat", (look.saturation ?? 0) + .15 * S.saturation); p.set("uSplit", look.split ?? 0); p.set("uFade", look.fade ?? 0);
+ p.set("uGrain", auto("grain")); p.set("uGSize", Math.max(1, 1.1 * (F ? F.grain_size : 1) * Math.max(diag / 3000, .5))); p.set("uSeed", 0);
+ p.set("uHal", auto("halation")); p.set("uFilm", F ? 1 : 0); p.set("uInvMax", cur.meta.inv_max);
  gl.drawArrays(gl.TRIANGLES, 0, 3);
  hud(o);
 }
@@ -334,43 +424,66 @@ function schedule() {
 }
 
 function hud(o) {
- const close = o.S_m < o.L.close ? ` · sous la MAP mini (${String(o.L.close).replace(".", ",")} m)` : "";
- $("hudL").innerHTML = `<b>${o.L.name}</b> · f/${o.N}`;
- $("hudR").textContent = `MAP ${o.S_m.toFixed(2).replace(".", ",")} m · ${dofText(o.L.f, o.N, o.S_m * 1000)}${close}`;
+ const F = film(), close = o.Sm < o.L.close ? ` · sous la MAP mini (${String(o.L.close).replace(".", ",")} m)` : "";
+ $("hudL").innerHTML = `<b>${o.B.name}</b> · ${o.L.name} · f/${o.N}${F ? " · " + F.name : ""}`;
+ $("hudR").textContent = `MAP ${o.Sm.toFixed(2).replace(".", ",")} m · ${dofText(o.L.f, o.N, o.Sm * 1000, .03 / o.cf)}${close}`;
  const af = $("af"); af.hidden = false; af.style.left = o.af[0] * 100 + "%"; af.style.top = o.af[1] * 100 + "%";
- const parts = [`python leica_depth.py ${cur.meta.id}.jpg`, `--lens ${S.lens}`, `--aperture ${o.N}`, `--af-point ${o.af.map(v => v.toFixed(3)).join(",")}`];
+ const parts = [`python leica_depth.py ${cur.meta.id}.jpg`, `--body ${S.body}`];
+ if (!o.B.fixed) parts.push(`--lens ${lensId()}`);
+ if (o.B.frames && S.frame) parts.push(`--frame ${S.frame}`);
+ if (S.film) parts.push(`--film ${S.film}`);
+ if (tone().mix && !F?.mono && S.bw !== "none") parts.push(`--bw-filter ${S.bw}`);
+ parts.push(`--aperture ${o.N}`, `--af-point ${o.af.map(v => v.toFixed(3)).join(",")}`);
  if (!S.crop) parts.push("--no-match-fov");
- if (S.look !== "standard") parts.push(`--look ${S.look}`);
- for (const [k] of SLIDERS) if (S[k]) parts.push(`--${k} ${S[k]}`);
+ if (!F && S.look !== "standard") parts.push(`--look ${S.look}`);
+ for (const [k] of SLIDERS) if (S[k] !== null && S[k] !== 0 && S[k] !== undefined) parts.push(`--${k} ${S[k]}`);
  if (S.bokeh_strength !== 1) parts.push(`--bokeh-strength ${S.bokeh_strength}`);
  if (S.highlight_boost !== 3) parts.push(`--highlight-boost ${S.highlight_boost}`);
- for (const k in S.over) parts.push(`--${k} ${S.over[k]}`);
+ for (const k in S.over) parts.push(`--${k.replace(/_/g, "-")} ${S.over[k]}`);
  $("cmd").textContent = parts.join(" ");
 }
 
 function fit() {
  const box = $("screen").getBoundingClientRect(), pad = innerWidth <= 760 ? 20 : 40;
- const k = Math.min((box.width - pad) / cv.width, (box.height - pad - 30) / cv.height);
+ const k = Math.min((box.width - pad) / cv.width, (box.height - pad - 40) / cv.height);
  cv.style.width = Math.max(50, cv.width * k) + "px"; cv.style.height = Math.max(40, cv.height * k) + "px";
 }
 const ro = new ResizeObserver(fit); ro.observe($("screen"));
 
-/* Controls */
-$("lens").innerHTML = Object.entries(LENSES).map(([k, l]) => `<option value="${k}">${l.name}</option>`).join("");
+/* Contrôles */
+$("body").innerHTML = Object.entries(BODIES).map(([k, b]) => `<option value="${k}">${b.name}</option>`).join("");
 $("looks").innerHTML = Object.entries(LOOKS).map(([k, l]) => `<button type="button" data-look="${k}">${l.label}</button>`).join("");
+$("bw").innerHTML = Object.entries(BW).map(([k, [label]]) => `<button type="button" data-bw="${k}">${label}</button>`).join("");
 const sliderHTML = ([k, label, min, max, step]) => `<div class="row"><div class="lbl"><label for="s-${k}">${label}</label><output id="o-${k}"></output></div><input type="range" id="s-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}"></div>`;
 $("sliders").innerHTML = SLIDERS.map(sliderHTML).join("");
 $("adv").innerHTML = ADV.map(sliderHTML).join("");
 
 function sync() {
- const L = LENSES[S.lens], N = Math.max(S.aperture ?? L.max, L.max);
- $("lens").value = S.lens; $("crop").checked = S.crop; $("apOut").textContent = "f/" + N;
+ const B = body(), id = lensId(), L = LENSES[id], N = Math.max(S.aperture ?? L.max, L.max), F = film();
+ $("body").value = S.body;
+ $("lens").innerHTML = Object.entries(LENSES).filter(([, l]) => B.fixed ? false : ACCEPTS[B.mount].includes(l.mount))
+  .map(([k, l]) => `<option value="${k}">${l.name}</option>`).join("") || `<option value="${id}">${L.name}</option>`;
+ $("lens").value = id; $("lens").disabled = !!B.fixed;
+ $("frameRow").hidden = !B.frames;
+ if (B.frames) {
+  const fsel = S.frame ?? B.frames[0];
+  $("frames").innerHTML = B.frames.map(f => `<button type="button" data-frame="${f}" aria-pressed="${f === fsel}">${f} mm</button>`).join("");
+  $("frameOut").textContent = fsel === B.frames[0] ? "natif" : `${fsel} mm éq.`;
+ }
+ $("film").innerHTML = (B.film ? "" : `<option value="">Numérique</option>`) + Object.entries(FILMS).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("");
+ $("film").value = S.film || "";
+ $("crop").checked = S.crop; $("apOut").textContent = "f/" + N;
  const stops = [...new Set([L.max, ...STOPS])].sort((a, b) => a - b);
  $("ring").innerHTML = stops.map(s => `<button type="button" data-ap="${s}" ${s < L.max ? "disabled" : ""} aria-pressed="${s === N}">${s}</button>`).join("");
- for (const b of $("looks").children) b.setAttribute("aria-pressed", b.dataset.look === S.look);
- for (const b of $("thumbs").children) b.setAttribute("aria-pressed", b.dataset.id === cur?.meta.id);
- for (const [k, , , , , fmt] of SLIDERS) { $("s-" + k).value = S[k]; $("o-" + k).textContent = fmt(+S[k]); }
- for (const [k, , , , , fmt] of ADV) { const v = k in S ? S[k] : lensVal(k); $("s-" + k).value = v; $("o-" + k).textContent = fmt(+v); }
+ const mono = !!tone().mix;
+ $("bwRow").hidden = !(mono && !F?.mono);
+ for (const b of $("bw").children) b.setAttribute("aria-pressed", b.dataset.bw === S.bw);
+ for (const b of $("looks").children) { b.setAttribute("aria-pressed", !F && b.dataset.look === S.look); b.disabled = !!F; }
+ $("lookNote").hidden = !F;
+ for (const b of $("views").children) b.setAttribute("aria-pressed", +b.dataset.view === S.view);
+ for (const b of $("thumbs").children) b.setAttribute("aria-pressed", b.dataset.id === window.curId);
+ for (const [k, , , , , fmt] of SLIDERS) { const v = k === "grain" || k === "halation" ? auto(k) : S[k]; $("s-" + k).value = v; $("o-" + k).textContent = fmt(+v); }
+ for (const [k, , , , , fmt] of ADV) { const v = k in DEF ? S[k] : lensVal(k); $("s-" + k).value = v; $("o-" + k).textContent = fmt(+v); }
 }
 document.addEventListener("input", e => {
  const k = e.target.dataset?.k; if (!k) return;
@@ -378,9 +491,20 @@ document.addEventListener("input", e => {
  if (k in DEF) S[k] = v; else S.over[k] = v;
  schedule();
 });
-$("ring").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { S.aperture = +b.dataset.ap; schedule(); } });
-$("looks").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.look = b.dataset.look; schedule(); } });
+const clickIn = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { fn(b.dataset); schedule(); } });
+clickIn("ring", d => S.aperture = +d.ap);
+clickIn("looks", d => S.look = d.look);
+clickIn("bw", d => S.bw = d.bw);
+clickIn("views", d => S.view = +d.view);
+clickIn("frames", d => S.frame = +d.frame === body().frames[0] ? null : +d.frame);
+$("body").addEventListener("change", e => {
+ S.body = e.target.value; S.frame = null; S.over = {}; S.aperture = null;
+ const B = body();
+ if (B.film && !S.film) S.film = "portra-400";
+ S.grain = null; S.halation = null; schedule();
+});
 $("lens").addEventListener("change", e => { S.lens = e.target.value; S.over = {}; S.aperture = null; schedule(); });
+$("film").addEventListener("change", e => { S.film = e.target.value || null; S.grain = null; S.halation = null; schedule(); });
 $("crop").addEventListener("change", e => { S.crop = e.target.checked; schedule(); });
 cv.addEventListener("click", e => {
  if (!cur) return;
@@ -388,11 +512,10 @@ cv.addEventListener("click", e => {
  S.afs[cur.meta.id] = [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
  schedule();
 });
-let bypass = false;
 const hold = v => { bypass = v; if (cur) render(v ? 1 : 320); };
 $("hold").addEventListener("pointerdown", () => hold(true));
 for (const ev of ["pointerup", "pointerleave", "pointercancel"]) $("hold").addEventListener(ev, () => bypass && hold(false));
-$("reset").addEventListener("click", () => { const keep = {photo: S.photo, afs: S.afs}; S = Object.assign(structuredClone(DEF), keep); schedule(); });
+$("reset").addEventListener("click", () => { const keep = {photo: S.photo, afs: S.afs, body: S.body, lens: S.lens}; S = Object.assign(structuredClone(DEF), keep); if (body().film) S.film = "portra-400"; schedule(); });
 $("copy").addEventListener("click", async () => {
  try { await navigator.clipboard.writeText($("cmd").textContent); $("copy").textContent = "Copié"; }
  catch (e) { $("copy").textContent = "Sélectionnez le texte"; }
@@ -406,7 +529,7 @@ async function choose(id) {
  status.hidden = false; status.textContent = `Chargement de ${meta.title}…`;
  try { cur = await (cache[meta.id] ??= loadPhoto(meta)); }
  catch (e) { status.textContent = "Impossible de charger cette photo."; return; }
- S.photo = meta.id; status.hidden = true; rt && (rt.W = -1); schedule();
+ S.photo = meta.id; window.curId = meta.id; status.hidden = true; schedule();
 }
 
 (async () => {
